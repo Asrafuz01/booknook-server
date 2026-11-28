@@ -1,0 +1,24 @@
+{
+  "name": "booknook-server",
+  "version": "1.0.0",
+  "description": "BookNook server — Express + MongoDB API (add, borrow, return books)",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon index.js",
+    "start": "node index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "jose": "^6.2.18",
+    "mongodb": "^7.9.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
