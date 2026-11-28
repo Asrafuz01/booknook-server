@@ -1,5 +1,3 @@
-const { jwtVerify } = require("jose");
-
 /**
  * Bearer token verification middleware (jose).
  * Attaches decoded payload { email, name, id } to req.user.
@@ -20,6 +18,8 @@ async function verifyJwt(req, res, next) {
       return res.status(500).json({ message: "JWT_SECRET is not set on the server." });
     }
 
+    // jose v5+/v6 is ESM-only; dynamic import works in Node CJS and Vercel's bundle.
+    const { jwtVerify } = await import("jose");
     const secret = new TextEncoder().encode(JWT_SECRET);
     const { payload } = await jwtVerify(token, secret);
 
