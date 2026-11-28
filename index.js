@@ -79,4 +79,10 @@ async function start() {
   }
 }
 
-start();
+// Export the Express app for serverless/Vercel entrypoints. When run directly
+// (`node index.js`, `npm start`, Render), still connect and listen as before.
+module.exports = app;
+
+if (require.main === module) {
+  start();
+}

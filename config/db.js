@@ -9,6 +9,23 @@ let client = null;
 let db = null;
 
 /**
+ * Ensure the unique active-borrow index exists on the first DB connection.
+ * index.js also calls this at startup; createIndex is idempotent, so both
+ * serverful (Render/Node) and Vercel serverless runs enforce the invariant.
+ */
+async function ensureBorrowIndex(database) {
+  try {
+    await database.collection("borrows").createIndex(
+      { bookId: 1, userEmail: 1 },
+      { unique: true, name: "one_active_borrow_per_book_per_user" }
+    );
+  } catch (err) {
+    // Existing duplicate data can block creation; the route check still guards normal use.
+    console.warn("[db] Could not create unique borrow index:", err.message);
+  }
+}
+
+/**
  * Connect to MongoDB (native driver).
  * Reuses the existing client if already connected.
  */
@@ -21,6 +38,7 @@ async function connectDB() {
   client = new MongoClient(MONGODB_URI);
   await client.connect();
   db = client.db(MONGODB_DB_NAME);
+  await ensureBorrowIndex(db);
 
   console.log(`[db] Connected to MongoDB: ${MONGODB_DB_NAME}`);
   return db;
