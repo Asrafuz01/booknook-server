@@ -1,0 +1,82 @@
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+
+const { connectDB, getDB } = require("./config/db");
+const booksRouter = require("./routes/books.routes");
+const borrowsRouter = require("./routes/borrows.routes");
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// CORS: comma-separated CLIENT_URL values plus common local dev origins.
+// Supports a deployed Vercel origin alongside localhost without code changes.
+const allowedOrigins = new Set(
+  (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+    .concat(["http://localhost:3000", "http://127.0.0.1:3000"])
+);
+app.use(
+  cors({
+    origin(origin, callback) {
+      // allow non-browser clients (no Origin header) and configured origins
+      if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+      callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
+    credentials: true,
+  })
+);
+
+app.use(express.json());
+
+// Health check
+app.get("/", (req, res) => {
+  res.json({ status: "ok", service: "booknook-server" });
+});
+
+// Routers — exactly 8 endpoints
+app.use("/books", booksRouter);
+app.use("/borrows", borrowsRouter);
+
+// 404
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found." });
+});
+
+// Error handler
+app.use((err, req, res, next) => {
+  console.error("[error]", err.message);
+  res.status(500).json({ message: "Internal server error." });
+});
+
+/** Database-backed guard for Challenge 1: one active borrow per book per user. */
+async function ensureIndexes() {
+  const db = await getDB();
+  try {
+    await db.collection("borrows").createIndex(
+      { bookId: 1, userEmail: 1 },
+      { unique: true, name: "one_active_borrow_per_book_per_user" }
+    );
+  } catch (err) {
+    // Existing duplicate data can block index creation; the route check still guards normal use.
+    console.warn("[db] Could not create unique borrow index:", err.message);
+  }
+}
+
+async function start() {
+  try {
+    await connectDB();
+    await ensureIndexes();
+    app.listen(PORT, () => {
+      console.log(`[server] BookNook API listening on http://localhost:${PORT}`);
+    });
+  } catch (err) {
+    console.error("[server] Failed to start:", err.message);
+    process.exit(1);
+  }
+}
+
+start();
