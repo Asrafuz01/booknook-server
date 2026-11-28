@@ -17,13 +17,19 @@ const allowedOrigins = new Set(
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean)
-    .concat(["http://localhost:3000", "http://127.0.0.1:3000"])
+    .concat([
+      "https://booknook-client-roan-nine.vercel.app",
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
+    ])
 );
 app.use(
   cors({
     origin(origin, callback) {
-      // allow non-browser clients (no Origin header) and configured origins
-      if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+      // Allow non-browser clients, configured origins, and Vercel preview URLs.
+      if (!origin || allowedOrigins.has(origin) || origin.endsWith(".vercel.app")) {
+        return callback(null, true);
+      }
       callback(new Error(`Origin ${origin} not allowed by CORS`));
     },
     credentials: true,

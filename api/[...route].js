@@ -1,21 +1,23 @@
 const app = require("../index");
 
 /**
- * Vercel invokes this catch-all for /api/<path>. Normalize the URL back to the
- * original public path so Express routers see `/books?limit=6`, not
- * `/api/books?limit=6`. Works with both the /api prefix and req.query.route.
+ * Normalize all Vercel invocation shapes back to the original public URL so
+ * Express receives `/books?limit=6`, never `/api/books?limit=6` or a stripped path.
  */
 module.exports = function handler(req, res) {
   let url = req.url || "/";
 
   if (url.startsWith("/api/")) {
     url = url.slice(4) || "/";
+  } else if (url.startsWith("/api?")) {
+    url = "/" + url.slice(5);
   } else {
     const route = req.query && req.query.route;
-    if (Array.isArray(route) && route.length > 0) {
+    const segments = Array.isArray(route) ? route : route ? [route] : [];
+    if (segments.length > 0) {
       const queryIndex = url.indexOf("?");
       const query = queryIndex >= 0 ? url.slice(queryIndex) : "";
-      url = "/" + route.join("/") + query;
+      url = "/" + segments.join("/") + query;
     }
   }
 
