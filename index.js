@@ -23,18 +23,25 @@ const allowedOrigins = new Set(
       "http://127.0.0.1:3000",
     ])
 );
-app.use(
-  cors({
-    origin(origin, callback) {
-      // Allow non-browser clients, configured origins, and Vercel preview URLs.
-      if (!origin || allowedOrigins.has(origin) || origin.endsWith(".vercel.app")) {
-        return callback(null, true);
-      }
-      callback(new Error(`Origin ${origin} not allowed by CORS`));
-    },
-    credentials: true,
-  })
-);
+
+const corsOptions = {
+  origin(origin, callback) {
+    // Allow non-browser clients, configured origins, and Vercel preview URLs.
+    if (!origin || allowedOrigins.has(origin) || origin.endsWith(".vercel.app")) {
+      return callback(null, true);
+    }
+    callback(new Error(`Origin ${origin} not allowed by CORS`));
+  },
+  credentials: true,
+  allowedHeaders: ["Authorization", "Content-Type", "Accept"],
+  methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+  optionsSuccessStatus: 204,
+};
+
+// Apply CORS to every request and explicitly answer OPTIONS preflights with 204
+// before any route handler or the 404 fallback can run.
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 app.use(express.json());
 
