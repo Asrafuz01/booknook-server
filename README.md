@@ -12,7 +12,7 @@ Express (JavaScript) + MongoDB API for **BookNook** — a small online library (
 | `middleware/verifyJwt.js` | Bearer-token verification via `jose` `jwtVerify` + `JWT_SECRET` (read per request); attaches `{ email, name, id }` to `req.user`; 401 missing/invalid/expired, 403 bad payload. |
 | `routes/books.routes.js` | 5 book endpoints (see below). |
 | `routes/borrows.routes.js` | 3 borrow/return endpoints (see below). |
-| `.env.example` | `PORT=5000`, `MONGODB_URI`, `MONGODB_DB_NAME=booknook`, `JWT_SECRET`, `CLIENT_URL=http://localhost:3000`. |
+| `.env.example` | `PORT=5000`, `MONGODB_URI`, `MONGODB_DB_NAME=booknookdb`, `JWT_SECRET`, `CLIENT_URL=http://localhost:3000`. |
 | `seed.js` | Idempotent demo seed: 10 diverse real books with Open Library covers, copy counts, owner metadata, and staggered `createdAt` timestamps. Exports `upsertBook` / `seed` / `BOOKS`. |
 
 ## Milestone 3B-Server — full CRUD + atomic borrow/return ✅

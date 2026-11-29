@@ -3,7 +3,7 @@ require("dotenv").config();
 const { MongoClient, ObjectId } = require("mongodb");
 
 const MONGODB_URI = process.env.MONGODB_URI;
-const MONGODB_DB_NAME = process.env.MONGODB_DB_NAME || "booknook";
+const MONGODB_DB_NAME = process.env.MONGODB_DB_NAME || "booknookdb";
 
 let client = null;
 let db = null;
