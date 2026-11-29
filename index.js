@@ -41,7 +41,9 @@ const corsOptions = {
 // Apply CORS to every request and explicitly answer OPTIONS preflights with 204
 // before any route handler or the 404 fallback can run.
 app.use(cors(corsOptions));
-app.options("*", cors(corsOptions));
+// Use a regex instead of "*" — Express 5 (and stricter path parsers) reject
+// the bare "*" wildcard with a PathError.
+app.options(/.*/, cors(corsOptions));
 
 app.use(express.json());
 

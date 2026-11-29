@@ -1,12 +1,8 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/:path*",
-      "destination": "/api/:path*"
+      "source": "/(.*)",
+      "destination": "/api"
     }
   ],
   "headers": [
